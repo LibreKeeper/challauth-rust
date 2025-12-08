@@ -58,8 +58,7 @@ fn token_timestamp_test() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn token_factory_test() -> Result<(), Box<dyn Error>> {
-    let mut rand = OsRng;
-    let mut factory = TokenFactory::new(&TOKEN_SECRET, 30 * 24 * 60 * 60, 256, &mut rand)?;
+    let factory = TokenFactory::new(&TOKEN_SECRET, 30 * 24 * 60 * 60, 256, OsRng)?;
 
     assert_eq!(factory.verify(&TEST_TOKEN, true)?, "my-credential");
 

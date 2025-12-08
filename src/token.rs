@@ -316,33 +316,32 @@ impl Display for Token {
 ///    78, 4, 250, 3, 54, 126, 87, 233, 200, 189, 67, 78, 34, 134, 178, 90
 /// ];
 ///
-/// let mut rand = OsRng;
-/// let mut token_factory = TokenFactory::new(&key, 30 * 24 * 60 * 60, 256, &mut rand).unwrap();
+/// let token_factory = TokenFactory::new(&key, 30 * 24 * 60 * 60, 256, OsRng).unwrap();
 /// assert_eq!(token_factory.verify(&TEST_TOKEN, true).unwrap(), "my-credential");
 ///
 /// let new_token = token_factory.generate("my-second-credential").unwrap();
 /// assert_eq!(token_factory.verify(&new_token, false).unwrap(), "my-second-credential");
 /// ```
-pub struct TokenFactory<'r, U>
+pub struct TokenFactory<U>
 where
-    U: TryRngCore,
+    U: TryRngCore + Copy,
 {
     pub key: [u8; SECRET_KEY_LENGTH],
     pub default_duration: u64,
     pub pad_to_length: usize,
-    pub rand: &'r mut U,
+    pub rand: U,
 }
 
-impl<'r, U> TokenFactory<'r, U>
+impl<U> TokenFactory<U>
 where
-    U: TryRngCore,
+    U: TryRngCore + Copy,
 {
     /// Create new token factory.
     pub fn new<T>(
         key: T,
         default_duration: u64,
         pad_to_length: usize,
-        rand: &'r mut U,
+        rand: U,
     ) -> Result<Self, AuthError>
     where
         T: AsRef<[u8]>,
@@ -370,34 +369,38 @@ where
 
     /// Generate new hex-encoded token and override default duration
     pub fn generate_and_override_duration<T>(
-        &mut self,
+        &self,
         credential: T,
         duration: u64,
     ) -> Result<String, AuthError>
     where
         T: AsRef<[u8]>,
     {
+        let mut rand = self.rand;
+
         let token = Token::new(
             credential,
             duration,
             self.pad_to_length,
             &self.key,
-            self.rand,
+            &mut rand,
         )?;
         Ok(token.encode_to_hex())
     }
 
     /// Generate new hex-encoded token with default duration
-    pub fn generate<T>(&mut self, credential: T) -> Result<String, AuthError>
+    pub fn generate<T>(&self, credential: T) -> Result<String, AuthError>
     where
         T: AsRef<[u8]>,
     {
+        let mut rand = self.rand;
+
         let token = Token::new(
             credential,
             self.default_duration,
             self.pad_to_length,
             &self.key,
-            self.rand,
+            &mut rand,
         )?;
         Ok(token.encode_to_hex())
     }

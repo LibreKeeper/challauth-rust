@@ -86,7 +86,11 @@ pub fn calculate_response<T, D>(challenge: T, verifier: D) -> Result<String, Aut
         .map_err(|_| AuthError::InvalidVerifierBytes)?;
 
     // Set hasher data to original challenge
-    challenger.update(challenge.as_ref());
+    challenger.update(
+        hex::decode(challenge.as_ref())
+            .map_err(|_| AuthError::InvalidChallenge)?
+            .as_slice()
+    );
 
     // Finalize hash and hex-encode it
     Ok(hex::encode(challenger.finalize().into_bytes().as_slice()))

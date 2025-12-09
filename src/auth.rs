@@ -1,5 +1,5 @@
 //! # Challenge-based authentication utilities.
-//! 
+//!
 //! ## Scheme
 //! 1. Server stores user's verifier (PHC string of argon2 hash).
 //! 2. Upon login user requests random challenge, which later on is saved by the server and assigned to the requesting user.
@@ -8,18 +8,18 @@
 //! 5. Server performs check by calculating the same authentication secret based on the verifier assigned to that user and stored in the database.
 //! 6. Server compares self-generated authentication secret to the secret provided by the user.
 //! 7. If those secrets match, authentication is successfull.
-//! 
+//!
 //! ## Example
 //! ```
 //! use rand_core::OsRng;
 //! use challauth::auth;
-//! 
+//!
 //! let mut rand = OsRng;
 //! let challenge = auth::generate_challenge(&mut rand).unwrap();
 //! let verifier = "$argon2id$v=19$m=19456,t=2,p=1$bXktcmFuZG9tLXN1cGVyLXNlY3JldC1zYWx0$DbxoIv/2qI1PXUDHgybC0xUk/EEO9nFaEjJAXf8OKxQ";
-//! 
+//!
 //! let response = auth::calculate_response(&challenge, &verifier).unwrap();
-//! 
+//!
 //! auth::verify(&response, &challenge, &verifier).unwrap();
 //! ```
 
@@ -61,10 +61,8 @@ where
     U: AsRef<[u8]>,
 {
     // Compare generated hash with hash provided by user
-    match 
-        calculate_response(challenge, verifier)?
-            .eq(str::from_utf8(response.as_ref())
-            .map_err(|_| AuthError::InvalidChallenge)?)
+    match calculate_response(challenge, verifier)?
+        .eq(str::from_utf8(response.as_ref()).map_err(|_| AuthError::InvalidChallenge)?)
     {
         true => Ok(()),
         false => Err(AuthError::InvalidChallenge),
@@ -72,11 +70,15 @@ where
 }
 
 /// Calculate response for a `challenge` using provided `verifier`.
-pub fn calculate_response<T, D>(challenge: T, verifier: D) -> Result<String, AuthError> where T: AsRef<[u8]>, D: AsRef<[u8]> {
+pub fn calculate_response<T, D>(challenge: T, verifier: D) -> Result<String, AuthError>
+where
+    T: AsRef<[u8]>,
+    D: AsRef<[u8]>,
+{
     // Parse PHC argon2 string and extract raw hash
-    let verifier = match PasswordHash::new(
-        str::from_utf8(verifier.as_ref()).map_err(|_| AuthError::InvalidVerifierBytes)?,
-    ) {
+    let verifier =
+        str::from_utf8(verifier.as_ref()).map_err(|_| AuthError::InvalidVerifierBytes)?;
+    let verifier = match PasswordHash::new(verifier) {
         Ok(v) if v.hash.is_some() => v.hash.unwrap(),
         _ => return Err(AuthError::InvalidVerifierBytes),
     };
@@ -89,7 +91,7 @@ pub fn calculate_response<T, D>(challenge: T, verifier: D) -> Result<String, Aut
     challenger.update(
         hex::decode(challenge.as_ref())
             .map_err(|_| AuthError::InvalidChallenge)?
-            .as_slice()
+            .as_slice(),
     );
 
     // Finalize hash and hex-encode it

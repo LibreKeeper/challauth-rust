@@ -23,26 +23,26 @@ use crate::{AuthError, util};
 ///     uint8_t         signature_field[64]; // Ed25519 signature of whole data field.
 /// }
 /// ```
-/// 
+///
 /// ## Example
 /// ```
 /// use rand_core::{OsRng, TryRngCore};
 /// use challauth::Token;
-/// 
+///
 /// let mut rand = OsRng;
 /// let mut key = [0u8; 32];
 /// rand.try_fill_bytes(&mut key).unwrap();
-/// 
+///
 /// let token = Token::new("my-secret-credential", 30 * 24 * 60 * 60, 256, &key, &mut rand).unwrap();
 /// let str = token.encode_to_hex();
-/// 
+///
 /// let token = Token::parse_hex(&str, &key, false).unwrap();
 /// assert_eq!(token.credential_utf8(&key).unwrap(), "my-secret-credential");
 /// ```
 ///
 /// ## Additional information
 /// Raw encoded token is then encoded to hex format for authentication purposes.
-/// 
+///
 /// Token must be at least 196 bytes long (in raw).
 #[derive(Debug, Clone)]
 pub struct Token {

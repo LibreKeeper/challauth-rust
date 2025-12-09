@@ -2,12 +2,13 @@ use std::{error::Error, thread::sleep, time::Duration};
 
 use rand_core::OsRng;
 
-use crate::{AuthError, Token, TokenFactory, auth, TEST_TOKEN};
+use crate::{AuthError, TEST_TOKEN, Token, TokenFactory, auth};
 
-const TEST_CHALLENGE: &'static str =    "7e19777bac71296190ae077e1cec601a84a1808e9e176a7a4e0486f35d7ab0802e7abbad422c52ecfeecaa072abceb4a2d24e4e06881276ef3f899bf89ca2a45bc01aae2b9fe7384d3ecc27b7bd9d4ddfcdad8518c1d0ef4f7389ea4da1c3718777d";
-const TEST_VERIFIER: &'static str =     "$argon2id$v=19$m=19456,t=2,p=1$bXktcmFuZG9tLXN1cGVyLXNlY3JldC1zYWx0$DbxoIv/2qI1PXUDHgybC0xUk/EEO9nFaEjJAXf8OKxQ";
-const TEST_REPONSE: &'static str =      "87b696f99bdc7c41ab588c61570bc01c552f84cceaefe085fd6a923b7973308d";
-const TOKEN_SECRET: [u8; 32] =          [
+const TEST_CHALLENGE: &'static str = "b77c1d356b383f102ad22f8c74bdd4dd2ceed03372da0936ba2f36ce3569b357efcfd6e8d48fd8be52fc7bb5a82df45763019a95ee3efd36fdb0fc5af7d93b53dfd07e6393c434d9152f1ab56de9d2b926a54079682014a01ce949cd0d868f0d562a974b1fef4c523413620faefcab9b";
+const TEST_VERIFIER: &'static str = "$argon2id$v=19$m=19456,t=2,p=1$bXktcmFuZG9tLXN1cGVyLXNlY3JldC1zYWx0$DbxoIv/2qI1PXUDHgybC0xUk/EEO9nFaEjJAXf8OKxQ";
+const TEST_REPONSE: &'static str =
+    "83ceaf180ebfbfdb040985fd659cfe18c7f3b948319ed0850e86d181b436f7e2";
+const TOKEN_SECRET: [u8; 32] = [
     78, 4, 250, 3, 54, 126, 87, 233, 200, 189, 67, 78, 34, 134, 178, 45, 78, 4, 250, 3, 54, 126,
     87, 233, 200, 189, 67, 78, 34, 134, 178, 90,
 ];
